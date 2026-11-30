@@ -38,5 +38,5 @@
   }
 
   var url = target(decode(readCode()));
-  if (url) location.replace(url);
+  if (url) location.replace("https://play.google.com/store/apps/details?id=com.thombly.anime&pcampaignid=web_share");
 })();

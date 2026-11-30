@@ -2,7 +2,7 @@
 
 Ce dépôt héberge le site statique officiel servant de **passerelle de redirection transparente pour les liens de partage universels** (Android App Links) de l'application Android **Anime** (`com.thombly.anime`).
 
-Le site est hébergé sur **GitHub Pages** (https://thomblydu54.github.io/anime-website/), sans aucun framework, aucun outil de compilation ni aucune dépendance externe. Il fonctionne sans interface visible : sa seule fonction est de décoder le code présent dans l'URL et de rediriger immédiatement vers la fiche d'anime correspondante.
+Le site est hébergé sur **GitHub Pages** (https://thomblydu54.github.io/anime-website/), sans aucun framework, aucun outil de compilation ni aucune dépendance externe. Il fonctionne sans interface visible : si l'application n'intercepte pas le lien, il valide son contenu puis redirige immédiatement vers la fiche de l'application sur Google Play.
 
 ---
 
@@ -34,7 +34,7 @@ Le `<code>` est encodé en **Base64URL sans padding** (RFC 4648 §5, alphabet `A
    - Le code est extrait du chemin `/a/<code>` ou du paramètre `?c=<code>`.
    - Il est décodé depuis Base64URL vers UTF-8.
    - L'URL décodée est vérifiée contre la liste blanche des domaines autorisés.
-   - **Si valide** : redirection **immédiate** via `location.replace(url)` (aucun délai, aucun spinner, aucun bouton).
+   - **Si valide** : redirection **immédiate** vers `https://play.google.com/store/apps/details?id=com.thombly.anime&pcampaignid=web_share` (aucun délai, aucun spinner, aucun bouton).
    - **Si absent ou invalide** : la page reste totalement vide (fond `#0B0B12`, aucun élément affiché, aucune redirection).
 
 ---
@@ -101,12 +101,12 @@ Le site applique une politique stricte d'isolation et de performance maximale :
 
 1. **Zéro interface visible** :
    - Aucun logo, aucun texte, aucun titre visible.
-   - Aucun bouton, aucun lien vers le Play Store.
+   - Aucun bouton; le Play Store est ouvert automatiquement pour un lien valide.
    - Aucun spinner ni animation CSS.
    - Fond sombre uni `#0B0B12`.
 2. **Redirection immédiate** :
    - Aucun `setTimeout`, aucun délai d'attente.
-   - `location.replace(url)` est appelé immédiatement dès validation de l'URL cible.
+   - `location.replace(...)` ouvre immédiatement la fiche Play Store dès validation de l'URL cible.
 3. **Zéro ressource tierce & Zéro stockage** :
    - Aucune police distante, aucun CDN, aucune image externe.
    - Aucun usage de `localStorage`, `sessionStorage` ou `document.cookie`.
@@ -151,12 +151,12 @@ Remplacez `<DOMAINE>` par le domaine de test (ex. `https://thomblydu54.github.io
 
 | N° | Scénario de test | URL à tester | Résultat attendu |
 |---|---|---|---|
-| **1** | **Lien valide** (Anime-Sama) | `<DOMAINE>/a/aHR0cHM6Ly9hbmltZS1zYW1hLnRvL2NhdGFsb2d1ZS9vbmUtcGllY2Uv` | Redirection **immédiate** vers One Piece sans délai ni affichage d'interface. |
-| **2** | **Lien valide** (FrAnime) | `<DOMAINE>/a/aHR0cHM6Ly9mcmFuaW1lLmZyL2FuaW1lL2JsZWFjaA` | Redirection **immédiate** vers Bleach. |
-| **3** | **Lien valide** (Nakenime) | `<DOMAINE>/a/aHR0cHM6Ly9uYWtlbmltZS50di93YXRjaC9kZWF0aC1ub3Rl` | Redirection **immédiate** vers Death Note. |
+| **1** | **Lien valide** (Anime-Sama) | `<DOMAINE>/a/aHR0cHM6Ly9hbmltZS1zYW1hLnRvL2NhdGFsb2d1ZS9vbmUtcGllY2Uv` | Redirection **immédiate** vers la fiche Anime sur Google Play. |
+| **2** | **Lien valide** (FrAnime) | `<DOMAINE>/a/aHR0cHM6Ly9mcmFuaW1lLmZyL2FuaW1lL2JsZWFjaA` | Redirection **immédiate** vers la fiche Anime sur Google Play. |
+| **3** | **Lien valide** (Nakenime) | `<DOMAINE>/a/aHR0cHM6Ly9uYWtlbmltZS50di93YXRjaC9kZWF0aC1ub3Rl` | Redirection **immédiate** vers la fiche Anime sur Google Play. |
 | **4** | **Caractères invalides** | `<DOMAINE>/a/aHR0cHM!invalid%code/` | La page reste vide (#0B0B12), aucune redirection. |
 | **5** | **Domaine non autorisé (anti open-redirect)** | `<DOMAINE>/a/aHR0cHM6Ly9ldmlsLmV4YW1wbGUv` *(décode vers `https://evil.example/`)* | La page reste vide (#0B0B12), aucune redirection. |
 | **6** | **Protocole malveillant (XSS `javascript:`)** | `<DOMAINE>/a/amF2YXNjcmlwdDphbGVydCgxKQ` *(décode vers `javascript:alert(1)`)* | La page reste vide (#0B0B12), aucune redirection. |
 | **7** | **Chemin `/a/` sans code** | `<DOMAINE>/a/` | La page reste vide (#0B0B12), aucune redirection. |
 | **8** | **Digital Asset Links (App Links)** | `<DOMAINE>/.well-known/assetlinks.json` | Réponse HTTP `200` avec le fichier JSON complet contenant les deux entrées et les empreintes SHA-256. |
-| **9** | **Forme de secours query string** | `<DOMAINE>/a/?c=aHR0cHM6Ly9mcmFuaW1lLmZyL2FuaW1lL2JsZWFjaA` | Redirection immédiate vers Bleach. |
+| **9** | **Forme de secours query string** | `<DOMAINE>/a/?c=aHR0cHM6Ly9mcmFuaW1lLmZyL2FuaW1lL2JsZWFjaA` | Redirection immédiate vers la fiche Anime sur Google Play. |
